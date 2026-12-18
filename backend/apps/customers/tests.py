@@ -193,3 +193,114 @@ class CustomerSerializerTests(TestCase):
         data = serializer.data
         self.assertIn('shipment_count', data)
         self.assertEqual(data['shipment_count'], 0)
+
+
+class CustomerSerializerDetailTests(TestCase):
+    """Additional tests for Customer serializer."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='test@example.com',
+            phone_number='+260978123456',
+            address='123 Main St',
+            city='Lusaka',
+            district='lusaka',
+            province='lusaka',
+        )
+    
+    def test_serializer_validate_email_with_empty_string(self):
+        """Test email validation with empty string."""
+        serializer = CustomerSerializer(
+            self.customer,
+            data={
+                'email': '',
+            },
+            partial=True
+        )
+        # Empty string should be treated as no value and allowed
+        self.assertTrue(serializer.is_valid())
+    
+    def test_serializer_validate_phone_number_required(self):
+        """Test that phone number is required."""
+        from django.core.exceptions import ValidationError
+        
+        # Create data without phone number to test validation
+        serializer = CustomerSerializer(
+            data={
+                'name': 'New Customer',
+                'phone_number': '',
+            }
+        )
+        # This should fail because phone_number is required
+        self.assertFalse(serializer.is_valid())
+    
+    def test_serializer_creation_sets_all_fields(self):
+        """Test creating customer through serializer."""
+        serializer = CustomerSerializer(
+            data={
+                'name': 'Created Customer',
+                'email': 'created@example.com',
+                'phone_number': '+260978888888',
+                'address': '456 Side St',
+                'city': 'Kitwe',
+                'district': 'kitwe',
+                'province': 'copperbelt',
+            }
+        )
+        self.assertTrue(serializer.is_valid())
+        customer = serializer.save()
+        self.assertEqual(customer.name, 'Created Customer')
+        self.assertEqual(customer.city, 'Kitwe')
+    
+    def test_serializer_update_all_fields(self):
+        """Test updating all customer fields through serializer."""
+        serializer = CustomerSerializer(
+            self.customer,
+            data={
+                'name': 'Updated Customer',
+                'phone_number': '0978999999',
+                'city': 'Kitwe',
+                'is_active': False,
+            },
+            partial=True
+        )
+        self.assertTrue(serializer.is_valid())
+        updated = serializer.save()
+        self.assertEqual(updated.name, 'Updated Customer')
+        self.assertEqual(updated.city, 'Kitwe')
+        self.assertFalse(updated.is_active)
+
+
+class CustomerListSerializerTests(TestCase):
+    """Tests for Customer list serializer."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='test@example.com',
+            phone_number='+260978123456',
+        )
+    
+    def test_list_serializer_contains_expected_fields(self):
+        """Test list serializer contains appropriate fields."""
+        from apps.customers.serializers import CustomerListSerializer
+        
+        serializer = CustomerListSerializer(self.customer)
+        data = serializer.data
+        expected_fields = ['id', 'name', 'email', 'phone_number', 'is_active']
+        for field in expected_fields:
+            self.assertIn(field, data)
+    
+    def test_list_serializer_excludes_unnecessary_fields(self):
+        """Test that list serializer excludes verbose fields."""
+        from apps.customers.serializers import CustomerListSerializer
+        
+        serializer = CustomerListSerializer(self.customer)
+        data = serializer.data
+        # These should not be in list serializer
+        self.assertNotIn('address', data)
+        self.assertNotIn('created_at', data)
+        self.assertNotIn('shipment_count', data)

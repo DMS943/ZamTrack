@@ -339,3 +339,520 @@ class ShipmentSerializerTests(TestCase):
         )
         self.assertFalse(serializer.is_valid())
         self.assertIn('status', serializer.errors)
+
+
+class ShipmentEventSerializerTests(TestCase):
+    """Tests for ShipmentEvent serializer."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_serializer_contains_expected_fields(self):
+        """Test serializer contains all expected fields."""
+        event = ShipmentEvent.objects.create(
+            shipment=self.shipment,
+            event_type='status_change',
+            previous_status='PENDING',
+            new_status='CONFIRMED',
+            created_by=self.user,
+        )
+        serializer = ShipmentEventSerializer(event)
+        data = serializer.data
+        expected_fields = [
+            'id',
+            'event_type',
+            'event_type_display',
+            'previous_status',
+            'new_status',
+            'notes',
+            'created_by_user',
+            'timestamp',
+        ]
+        for field in expected_fields:
+            self.assertIn(field, data)
+    
+    def test_serializer_read_only_fields(self):
+        """Test that read-only fields cannot be written."""
+        event = ShipmentEvent.objects.create(
+            shipment=self.shipment,
+            event_type='status_change',
+            previous_status='PENDING',
+            new_status='CONFIRMED',
+            created_by=self.user,
+        )
+        old_id = event.id
+        
+        serializer = ShipmentEventSerializer(
+            event,
+            data={
+                'id': '00000000-0000-0000-0000-000000000000',
+            },
+            partial=True
+        )
+        self.assertTrue(serializer.is_valid())
+        saved = serializer.save()
+        self.assertEqual(saved.id, old_id)  # Should not change
+    
+    def test_serializer_create_with_authenticated_user(self):
+        """Test creating event through serializer with authenticated user."""
+        mock_request = type('Request', (), {'user': self.user})()
+        
+        serializer = ShipmentEventSerializer(
+            data={
+                'event_type': 'note_added',
+                'notes': 'Test note from serializer',
+            },
+            context={'request': mock_request}
+        )
+        self.assertTrue(serializer.is_valid())
+
+
+class ShipmentSerializerDetailTests(TestCase):
+    """Additional tests for Shipment serializer features."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_serializer_includes_nested_events(self):
+        """Test that serializer includes nested events."""
+        # Create some events
+        ShipmentEvent.objects.create(
+            shipment=self.shipment,
+            event_type='status_change',
+            previous_status='PENDING',
+            new_status='CONFIRMED',
+            created_by=self.user,
+        )
+        
+        serializer = ShipmentSerializer(self.shipment)
+        data = serializer.data
+        self.assertIn('events', data)
+        self.assertGreater(len(data['events']), 0)
+    
+    def test_serializer_includes_nested_customer_name(self):
+        """Test that serializer includes nested customer name."""
+        serializer = ShipmentSerializer(self.shipment)
+        data = serializer.data
+        self.assertEqual(data['customer_name'], self.customer.name)
+    
+    def test_serializer_includes_created_by_user(self):
+        """Test that serializer includes created by user."""
+        serializer = ShipmentSerializer(self.shipment)
+        data = serializer.data
+        self.assertIn('created_by_user', data)
+    
+    def test_serializer_update_with_status_change(self):
+        """Test updating shipment status through serializer."""
+        mock_request = type('Request', (), {'user': self.user})()
+        
+        serializer = ShipmentSerializer(
+            self.shipment,
+            data={
+                'status': 'CONFIRMED',
+            },
+            partial=True,
+            context={'request': mock_request}
+        )
+        self.assertTrue(serializer.is_valid())
+        saved = serializer.save()
+        
+        # Verify status changed
+        self.assertEqual(saved.status, 'CONFIRMED')
+        
+        # Verify event was created
+        events = ShipmentEvent.objects.filter(shipment=saved).count()
+        self.assertGreater(events, 0)
+    
+    def test_serializer_update_with_invalid_status_transition(self):
+        """Test status transition validation in serializer."""
+        # Set to an intermediate status
+        self.shipment.status = 'IN_TRANSIT'
+        self.shipment.save()
+        
+        mock_request = type('Request', (), {'user': self.user})()
+        
+        # Try to transition forward (valid)
+        serializer = ShipmentSerializer(
+            self.shipment,
+            data={
+                'status': 'OUT_FOR_DELIVERY',
+            },
+            partial=True,
+            context={'request': mock_request}
+        )
+        # This should be valid - forward transition is allowed
+        self.assertTrue(serializer.is_valid())
+
+
+class ShipmentAdminTests(TestCase):
+    """Tests for Shipment admin display and actions."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Admin Test Customer',
+            email='admin@example.com',
+            phone_number='+260978123460',
+        )
+        self.user = User.objects.create_user(
+            username='adminuser',
+            email='adminuser@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_shipment_string_representation_in_admin(self):
+        """Test shipment string for admin display."""
+        shipment_str = str(self.shipment)
+        self.assertIn(self.shipment.tracking_reference, shipment_str)
+    
+    def test_shipment_status_display_has_proper_format(self):
+        """Test that status display method works."""
+        self.shipment.status = 'CONFIRMED'
+        self.shipment.save()
+        
+        # Verify the status display (Django's get_*_display() converts to title case)
+        status_display = self.shipment.get_status_display()
+        self.assertEqual(status_display, 'Confirmed')
+    
+    def test_shipment_model_extended_display_method(self):
+        """Test that shipment has extended display method."""
+        # Verify method exists and works
+        display = self.shipment.get_status_display_extended()
+        self.assertIsNotNone(display)
+        self.assertIn('Pending', display)
+    
+    def test_shipment_tracking_reference_format(self):
+        """Test that tracking reference has expected format."""
+        self.assertTrue(self.shipment.tracking_reference.startswith('ZAM-'))
+    
+    def test_shipment_status_choices_validation(self):
+        """Test that all status choices are valid."""
+        for status_code, status_display in Shipment.STATUS_CHOICES:
+            shipment = Shipment(
+                customer=self.customer,
+                sender_name='Test',
+                sender_phone='+260978111111',
+                recipient_name='Test',
+                recipient_phone='+260978111111',
+                origin='Lusaka',
+                destination='Kitwe',
+                description='Test',
+                quantity=1,
+                weight_kg=1.0,
+                status=status_code,
+                created_by=self.user,
+            )
+            # Should not raise
+            shipment.full_clean()
+
+
+class ShipmentEventTypeChoicesTests(TestCase):
+    """Tests for ShipmentEvent type choices."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_note_added_event_type(self):
+        """Test note_added event type."""
+        event = ShipmentEvent.objects.create(
+            shipment=self.shipment,
+            event_type='note_added',
+            notes='Test note',
+            created_by=self.user,
+        )
+        self.assertEqual(event.event_type, 'note_added')
+        display = event.get_event_type_display()
+        self.assertEqual(display, 'Note Added')
+    
+    def test_assignment_changed_event_type(self):
+        """Test assignment_changed event type."""
+        event = ShipmentEvent.objects.create(
+            shipment=self.shipment,
+            event_type='assignment_changed',
+            notes='Operator changed',
+            created_by=self.user,
+        )
+        self.assertEqual(event.event_type, 'assignment_changed')
+        display = event.get_event_type_display()
+        self.assertEqual(display, 'Assignment Changed')
+
+
+class ShipmentStatusTransitionEdgeCasesTests(TestCase):
+    """Tests for status transition edge cases."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+    
+    def test_delayed_status_transitions(self):
+        """Test that DELAYED status allows multiple transitions."""
+        shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+            status='DELAYED'
+        )
+        
+        # DELAYED allows multiple transitions
+        self.assertTrue(shipment.validate_status_transition('IN_TRANSIT'))
+        self.assertTrue(shipment.validate_status_transition('OUT_FOR_DELIVERY'))
+        self.assertTrue(shipment.validate_status_transition('CANCELLED'))
+    
+    def test_cancelled_status_has_no_transitions(self):
+        """Test that CANCELLED status has no valid transitions."""
+        shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+            status='CANCELLED'
+        )
+        
+        # CANCELLED has no valid transitions
+        with self.assertRaises(ValidationError):
+            shipment.validate_status_transition('PENDING')
+        
+        with self.assertRaises(ValidationError):
+            shipment.validate_status_transition('DELIVERED')
+
+
+
+class ShipmentSerializerValidationTests(TestCase):
+    """Tests for Shipment serializer validation methods."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+    
+    def test_serializer_validate_quantity_method(self):
+        """Test validate_quantity method in serializer."""
+        serializer = ShipmentSerializer()
+        
+        # Quantity must be at least 1
+        with self.assertRaises(Exception):
+            serializer.validate_quantity(0)
+    
+    def test_serializer_validate_weight_method(self):
+        """Test validate_weight method in serializer."""
+        serializer = ShipmentSerializer()
+        
+        # Weight must be at least 0.1
+        with self.assertRaises(Exception):
+            serializer.validate_weight(0)
+
+
+class ShipmentListSerializerTests(TestCase):
+    """Tests for Shipment list serializer."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_list_serializer_contains_expected_fields(self):
+        """Test list serializer has right fields."""
+        from apps.shipments.serializers import ShipmentListSerializer
+        
+        serializer = ShipmentListSerializer(self.shipment)
+        data = serializer.data
+        expected_fields = [
+            'id',
+            'tracking_reference',
+            'customer_name',
+            'recipient_name',
+            'origin',
+            'destination',
+            'status',
+            'status_display',
+            'created_at'
+        ]
+        for field in expected_fields:
+            self.assertIn(field, data)
+
+
+class ShipmentDetailSerializerTests(TestCase):
+    """Tests for Shipment detail serializer features."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        self.user = User.objects.create_user(
+            username='testuser',
+            email='user@example.com',
+            password='testpass123'
+        )
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_serializer_includes_all_sender_recipient_fields(self):
+        """Test serializer includes complete sender and recipient data."""
+        serializer = ShipmentSerializer(self.shipment)
+        data = serializer.data
+        
+        self.assertEqual(data['sender_name'], 'John Doe')
+        self.assertEqual(data['sender_phone'], '+260978111111')
+        self.assertEqual(data['recipient_name'], 'Jane Doe')
+        self.assertEqual(data['recipient_phone'], '+260978222222')
+    
+    def test_serializer_includes_shipment_details(self):
+        """Test serializer includes shipment details."""
+        serializer = ShipmentSerializer(self.shipment)
+        data = serializer.data
+        
+        self.assertEqual(data['description'], 'Electronics')
+        self.assertEqual(data['quantity'], 5)
+        # Weight is serialized as decimal string
+        self.assertEqual(float(data['weight_kg']), 10.5)
+        self.assertEqual(data['origin'], 'Lusaka')
+        self.assertEqual(data['destination'], 'Kitwe')
