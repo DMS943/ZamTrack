@@ -7,6 +7,10 @@ from django.contrib.auth.models import User
 from django.core.validators import RegexValidator
 
 
+# Enforce email uniqueness by overriding the User model
+User._meta.get_field('email')._unique = True
+
+
 class UserProfile(models.Model):
     """Extended user profile with role information."""
     

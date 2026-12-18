@@ -141,34 +141,20 @@ class LoginView(APIView):
                 status=status.HTTP_401_UNAUTHORIZED
             )
         
-        # Generate tokens
-        refresh = RefreshToken.for_user(user)
-        access_token = refresh.access_token
+        # Use CustomTokenObtainPairSerializer to generate tokens with custom claims
+        serializer = CustomTokenObtainPairSerializer()
+        refresh_token = serializer.get_token(user)
+        access_token = refresh_token.access_token
         
-        # Add custom claims to access token
-        access_token['user_id'] = user.id
-        access_token['email'] = user.email
-        access_token['full_name'] = user.get_full_name()
+        response_data = {
+            'access': str(access_token),
+            'refresh': str(refresh_token),
+            'role': access_token.get('role', 'customer'),
+            'email': access_token.get('email'),
+            'full_name': access_token.get('full_name'),
+        }
         
-        # Add role from UserProfile
-        try:
-            profile = UserProfile.objects.get(user=user)
-            access_token['role'] = profile.role
-            role = profile.role
-        except UserProfile.DoesNotExist:
-            access_token['role'] = 'customer'
-            role = 'customer'
-        
-        return Response(
-            {
-                'access': str(access_token),
-                'refresh': str(refresh),
-                'role': role,
-                'email': user.email,
-                'full_name': user.get_full_name(),
-            },
-            status=status.HTTP_200_OK
-        )
+        return Response(response_data, status=status.HTTP_200_OK)
 
 
 # Keep the old class name for backward compatibility if needed

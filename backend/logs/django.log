@@ -1226,3 +1226,116 @@ WARNING 2026-12-18 15:27:34,762 log 25640 17172 Unauthorized: /api/users/
 WARNING 2026-12-18 15:27:42,508 log 25640 17172 Forbidden: /api/users/2/
 WARNING 2026-12-18 15:27:44,799 log 25640 17172 Unauthorized: /api/auth/token/refresh
 WARNING 2026-12-18 15:27:45,891 log 25640 17172 Unauthorized: /api/auth/logout
+WARNING 2026-12-18 15:30:25,516 log 19152 2040 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:30:25,532 log 19152 2040 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:30:25,547 log 19152 2040 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:30:26,488 log 19152 2040 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:30:32,361 log 19152 2040 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:30:33,309 log 19152 2040 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:30:39,713 log 19152 2040 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:32:31,170 log 26924 2240 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:32:31,183 log 26924 2240 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:32:31,195 log 26924 2240 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:32:32,131 log 26924 2240 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:32:38,047 log 26924 2240 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:32:39,091 log 26924 2240 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:32:45,228 log 26924 2240 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:32:52,888 log 26924 2240 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:32:54,921 log 26924 2240 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:32:56,982 log 26924 2240 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:32:58,015 log 26924 2240 Unauthorized: /api/auth/password/change
+WARNING 2026-12-18 15:33:02,134 log 26924 2240 Forbidden: /api/users/
+WARNING 2026-12-18 15:33:04,187 log 26924 2240 Unauthorized: /api/users/
+WARNING 2026-12-18 15:33:11,553 log 26924 2240 Forbidden: /api/users/2/
+WARNING 2026-12-18 15:33:13,597 log 26924 2240 Unauthorized: /api/auth/token/refresh
+WARNING 2026-12-18 15:33:14,633 log 26924 2240 Unauthorized: /api/auth/logout
+WARNING 2026-12-18 15:47:20,109 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:20,124 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:20,140 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:21,101 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:21,114 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:21,129 log 18564 13324 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:47:28,780 log 18564 13324 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:47:29,799 log 18564 13324 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:47:35,141 log 18564 13324 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:47:36,161 log 18564 13324 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:47:38,303 log 18564 13324 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:47:43,141 log 18564 13324 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:47:51,675 log 18564 13324 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:47:53,713 log 18564 13324 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:47:56,154 log 18564 13324 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:47:57,168 log 18564 13324 Unauthorized: /api/auth/password/change
+WARNING 2026-12-18 15:48:01,476 log 18564 13324 Forbidden: /api/users/
+WARNING 2026-12-18 15:48:03,517 log 18564 13324 Unauthorized: /api/users/
+WARNING 2026-12-18 15:48:40,645 log 18564 13324 Forbidden: /api/users/2/
+WARNING 2026-12-18 15:48:42,884 log 18564 13324 Not Found: /api/users/9999/
+WARNING 2026-12-18 15:48:44,945 log 18564 13324 Unauthorized: /api/auth/token/refresh
+WARNING 2026-12-18 15:48:46,989 log 18564 13324 Unauthorized: /api/auth/logout
+WARNING 2026-12-18 15:49:53,644 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:49:53,658 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:49:53,673 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:49:55,052 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:49:55,090 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:49:55,140 log 15900 19556 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:50:03,700 log 15900 19556 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:50:04,712 log 15900 19556 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:50:10,021 log 15900 19556 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:50:11,076 log 15900 19556 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:50:13,299 log 15900 19556 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:50:17,671 log 15900 19556 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:50:26,289 log 15900 19556 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:50:28,542 log 15900 19556 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:50:30,609 log 15900 19556 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:50:31,644 log 15900 19556 Unauthorized: /api/auth/password/change
+WARNING 2026-12-18 15:50:36,029 log 15900 19556 Forbidden: /api/users/
+WARNING 2026-12-18 15:50:38,150 log 15900 19556 Unauthorized: /api/users/
+WARNING 2026-12-18 15:51:15,033 log 15900 19556 Forbidden: /api/users/2/
+WARNING 2026-12-18 15:51:17,323 log 15900 19556 Not Found: /api/users/9999/
+WARNING 2026-12-18 15:51:19,488 log 15900 19556 Unauthorized: /api/auth/token/refresh
+WARNING 2026-12-18 15:51:21,631 log 15900 19556 Unauthorized: /api/auth/logout
+WARNING 2026-12-18 15:52:55,261 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:52:55,275 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:52:55,286 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:52:56,252 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:52:56,264 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:52:56,277 log 29000 11116 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:53:03,224 log 29000 11116 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:53:04,255 log 29000 11116 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:53:09,491 log 29000 11116 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:53:10,648 log 29000 11116 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:53:12,893 log 29000 11116 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:53:17,128 log 29000 11116 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:53:25,404 log 29000 11116 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:53:27,603 log 29000 11116 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:53:29,648 log 29000 11116 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:53:30,666 log 29000 11116 Unauthorized: /api/auth/password/change
+WARNING 2026-12-18 15:53:34,870 log 29000 11116 Forbidden: /api/users/
+WARNING 2026-12-18 15:53:37,003 log 29000 11116 Unauthorized: /api/users/
+WARNING 2026-12-18 15:54:15,156 log 29000 11116 Forbidden: /api/users/2/
+WARNING 2026-12-18 15:54:17,436 log 29000 11116 Not Found: /api/users/9999/
+WARNING 2026-12-18 15:54:19,604 log 29000 11116 Unauthorized: /api/auth/token/refresh
+WARNING 2026-12-18 15:54:21,885 log 29000 11116 Unauthorized: /api/auth/logout
+WARNING 2026-12-18 15:55:03,631 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:03,644 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:03,656 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:04,628 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:04,640 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:04,651 log 24680 14976 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:55:12,111 log 24680 14976 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:55:13,226 log 24680 14976 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:55:18,505 log 24680 14976 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:55:19,536 log 24680 14976 Bad Request: /api/auth/login
+WARNING 2026-12-18 15:55:21,754 log 24680 14976 Unauthorized: /api/auth/login
+WARNING 2026-12-18 15:55:26,044 log 24680 14976 Unauthorized: /api/auth/me
+WARNING 2026-12-18 15:55:34,319 log 24680 14976 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:55:36,528 log 24680 14976 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:55:38,641 log 24680 14976 Bad Request: /api/auth/password/change
+WARNING 2026-12-18 15:55:39,819 log 24680 14976 Unauthorized: /api/auth/password/change
+WARNING 2026-12-18 15:55:44,166 log 24680 14976 Forbidden: /api/users/
+WARNING 2026-12-18 15:55:46,330 log 24680 14976 Unauthorized: /api/users/
+WARNING 2026-12-18 15:56:13,900 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:56:13,914 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:56:13,928 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:56:14,912 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:56:14,924 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 15:56:14,936 log 12064 2856 Bad Request: /api/auth/register
