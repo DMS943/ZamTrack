@@ -5,7 +5,7 @@ import base64
 import json
 import pytest
 from datetime import timedelta
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -711,6 +711,94 @@ class DeliveryProofSerializerTests(TestCase):
 # API VIEWSET TESTS - DELIVERY ASSIGNMENT ENDPOINTS
 # ============================================================================
 
+@override_settings(DEBUG=False)
+class DeliverySimpleAPITests(TestCase):
+    """Simple API tests for core delivery endpoints."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        self.client = APIClient()
+        
+        # Create manager
+        self.manager = User.objects.create_user(
+            username='manager',
+            first_name='Manager',
+            last_name='User',
+            email='manager@example.com',
+            password='managerpass123'
+        )
+        UserProfile.objects.create(user=self.manager, role='operations_manager')
+        
+        # Create operator
+        self.operator = User.objects.create_user(
+            username='operator',
+            first_name='Operator',
+            last_name='One',
+            email='operator@example.com',
+            password='operatorpass123'
+        )
+        UserProfile.objects.create(user=self.operator, role='delivery_operator')
+        
+        # Create customer
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        
+        # Create user
+        self.user = User.objects.create_user(
+            username='user',
+            email='user@example.com',
+            password='userpass123'
+        )
+        
+        # Create shipment
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.user,
+        )
+    
+    def test_unauthenticated_list_returns_401(self):
+        """Test that unauthenticated list request returns 401."""
+        response = self.client.get('/api/deliveries/')
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+    
+    def test_manager_can_create_assignment(self):
+        """Test that manager can create delivery assignment."""
+        self.client.force_authenticate(user=self.manager)
+        data = {
+            'shipment': self.shipment.id,
+            'operator': self.operator.id,
+            'notes': 'Test assignment'
+        }
+        response = self.client.post('/api/deliveries/', data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data['status'], 'ASSIGNED')
+    
+    def test_operator_cannot_create_assignment(self):
+        """Test that operator cannot create assignment."""
+        self.client.force_authenticate(user=self.operator)
+        data = {
+            'shipment': self.shipment.id,
+            'operator': self.operator.id,
+        }
+        response = self.client.post('/api/deliveries/', data, format='json')
+        
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+
+@override_settings(DEBUG=False)
 class DeliveryAssignmentAPITestSetup(APITestCase):
     """Base setup for delivery assignment API tests."""
     
