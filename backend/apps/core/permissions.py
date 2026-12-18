@@ -20,10 +20,12 @@ class IsOperationsManager(BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-        return (
-            request.user.is_staff or
-            getattr(request.user, 'role', None) == 'operations_manager'
-        )
+        if request.user.is_staff:
+            return True
+        try:
+            return request.user.profile.role == 'operations_manager'
+        except:
+            return False
 
 
 class IsDeliveryOperator(BasePermission):
@@ -33,11 +35,13 @@ class IsDeliveryOperator(BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-        role = getattr(request.user, 'role', None)
-        return (
-            request.user.is_staff or
-            role in ['operations_manager', 'delivery_operator']
-        )
+        if request.user.is_staff:
+            return True
+        try:
+            role = request.user.profile.role
+            return role in ['operations_manager', 'delivery_operator']
+        except:
+            return False
 
 
 class IsOwnerOrReadOnly(BasePermission):
@@ -63,8 +67,13 @@ class IsOperator(BasePermission):
     def has_permission(self, request, view):
         if not request.user:
             return False
-        role = getattr(request.user, 'role', None)
-        return role == 'delivery_operator' or request.user.is_staff
+        if request.user.is_staff:
+            return True
+        try:
+            role = request.user.profile.role
+            return role == 'delivery_operator'
+        except:
+            return False
     
     def has_object_permission(self, request, view, obj):
         # Operators can only view their own deliveries

@@ -1,13 +1,26 @@
 """
 Authentication URL endpoints.
-To be implemented in Phase 3.
 """
 from django.urls import path
+from rest_framework_simplejwt.views import TokenRefreshView
+from ..views import (
+    RegisterView,
+    LoginView,
+    LogoutView,
+    CurrentUserView,
+    ChangePasswordView,
+)
 
 urlpatterns = [
-    # POST /api/auth/register - Register new user
-    # POST /api/auth/login - Login and get token
-    # POST /api/auth/logout - Logout
-    # GET /api/auth/me - Get current user
-    # POST /api/auth/refresh - Refresh token
+    # User registration and authentication
+    path('register', RegisterView.as_view(), name='register'),
+    path('login', LoginView.as_view(), name='login'),
+    path('logout', LogoutView.as_view(), name='logout'),
+    
+    # User profile
+    path('me', CurrentUserView.as_view(), name='current_user'),
+    path('password/change', ChangePasswordView.as_view(), name='change_password'),
+    
+    # Token management
+    path('token/refresh', TokenRefreshView.as_view(), name='token_refresh'),
 ]
