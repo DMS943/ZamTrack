@@ -1354,3 +1354,18 @@ WARNING 2026-12-18 16:36:30,876 log 9520 18160 Bad Request: /api/shipments/b66cf
 WARNING 2026-12-18 16:38:42,169 log 14304 13784 Forbidden: /api/shipments/
 WARNING 2026-12-18 16:38:50,132 log 14304 13784 Bad Request: /api/shipments/dbab3714-af6b-45da-89c4-371a0fddf2b9/
 WARNING 2026-12-18 16:39:14,376 log 14304 13784 Unauthorized: /api/shipments/
+WARNING 2026-12-18 16:42:24,091 log 18056 18908 Forbidden: /api/shipments/
+WARNING 2026-12-18 16:42:31,977 log 18056 18908 Bad Request: /api/shipments/393330f3-f741-4525-a150-3a0805ec18a2/
+WARNING 2026-12-18 16:42:56,104 log 18056 18908 Unauthorized: /api/shipments/
+WARNING 2026-12-18 16:43:32,720 log 18056 18908 Bad Request: /api/shipments/7029d619-4ea8-4df7-8d1d-e359e4cb504e/status/
+WARNING 2026-12-18 16:55:46,731 log 20952 1448 Forbidden: /api/shipments/
+WARNING 2026-12-18 16:55:54,494 log 20952 1448 Bad Request: /api/shipments/a0080d12-e428-48aa-bf07-c1fc4d35a867/
+WARNING 2026-12-18 16:56:18,649 log 20952 1448 Unauthorized: /api/shipments/
+WARNING 2026-12-18 16:56:54,496 log 1432 22216 Forbidden: /api/shipments/
+WARNING 2026-12-18 16:57:02,379 log 1432 22216 Bad Request: /api/shipments/f8b1e6e2-64ae-4365-8bca-c59f7053b2a3/
+WARNING 2026-12-18 16:57:26,247 log 1432 22216 Unauthorized: /api/shipments/
+WARNING 2026-12-18 16:58:01,934 log 1432 22216 Bad Request: /api/shipments/bc64e22f-8615-49ca-b107-bbb5b5ae0405/status/
+WARNING 2026-12-18 16:59:41,499 log 20580 10072 Forbidden: /api/shipments/
+WARNING 2026-12-18 16:59:49,608 log 20580 10072 Bad Request: /api/shipments/6e15309a-771c-4193-acd5-b0509a947f14/
+WARNING 2026-12-18 17:00:13,416 log 20580 10072 Unauthorized: /api/shipments/
+WARNING 2026-12-18 17:00:48,922 log 20580 10072 Bad Request: /api/shipments/d5a974e9-b218-4ddd-9a13-432b7c38315f/status/

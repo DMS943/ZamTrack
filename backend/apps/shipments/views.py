@@ -12,7 +12,7 @@ from rest_framework.permissions import IsAuthenticated
 from django_filters.rest_framework import DjangoFilterBackend
 from django.db import transaction
 
-from apps.core.permissions import IsOperationsManager, IsDeliveryOperator
+from apps.core.permissions import IsOperationsManager
 from .models import Shipment, ShipmentEvent
 from .serializers import (
     ShipmentSerializer,

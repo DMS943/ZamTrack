@@ -2,19 +2,9 @@
 Serializers for Shipment models.
 """
 from rest_framework import serializers
-from django.contrib.auth.models import User
 from django.utils import timezone
 from django.core.exceptions import ValidationError as DjangoValidationError
 from .models import Shipment, ShipmentEvent
-
-
-class UserSerializer(serializers.ModelSerializer):
-    """Serializer for User model (nested in shipments)."""
-    
-    class Meta:
-        model = User
-        fields = ['id', 'username', 'first_name', 'last_name', 'email']
-        read_only_fields = ['id']
 
 
 class ShipmentEventSerializer(serializers.ModelSerializer):
@@ -197,48 +187,6 @@ class ShipmentSerializer(serializers.ModelSerializer):
         if obj.created_at:
             delta = timezone.now() - obj.created_at
             return delta.days
-        return None
-    
-    def get_customer_details(self, obj):
-        """
-        Get nested customer details.
-        
-        Returns customer information for the shipment.
-        
-        Args:
-            obj: Shipment instance
-        
-        Returns:
-            dict: Customer details
-        """
-        if obj.customer:
-            return {
-                'id': str(obj.customer.id),
-                'name': obj.customer.name,
-                'email': obj.customer.email,
-                'phone': obj.customer.phone_number,
-            }
-        return None
-    
-    def get_created_by_details(self, obj):
-        """
-        Get nested created_by user details.
-        
-        Returns user information for who created the shipment.
-        
-        Args:
-            obj: Shipment instance
-        
-        Returns:
-            dict: User details
-        """
-        if obj.created_by:
-            return {
-                'id': obj.created_by.id,
-                'username': obj.created_by.username,
-                'full_name': obj.created_by.get_full_name(),
-                'email': obj.created_by.email,
-            }
         return None
     
     def create(self, validated_data):
