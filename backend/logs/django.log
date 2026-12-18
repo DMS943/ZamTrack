@@ -1369,3 +1369,57 @@ WARNING 2026-12-18 16:59:41,499 log 20580 10072 Forbidden: /api/shipments/
 WARNING 2026-12-18 16:59:49,608 log 20580 10072 Bad Request: /api/shipments/6e15309a-771c-4193-acd5-b0509a947f14/
 WARNING 2026-12-18 17:00:13,416 log 20580 10072 Unauthorized: /api/shipments/
 WARNING 2026-12-18 17:00:48,922 log 20580 10072 Bad Request: /api/shipments/d5a974e9-b218-4ddd-9a13-432b7c38315f/status/
+WARNING 2026-12-18 17:34:12,829 log 30892 28936 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:35:52,259 log 30216 30192 Method Not Allowed: /api/deliveries/367a713b-aae3-4474-b503-97a3dc7a1734/proof/
+WARNING 2026-12-18 17:35:56,039 log 30216 30192 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:35:56,044 log 30216 30192 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:35:59,905 log 30216 30192 Bad Request: /api/deliveries/
+WARNING 2026-12-18 17:36:16,368 log 30216 30192 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:36:20,692 log 30216 30192 Not Found: /api/deliveries/1eaf0629-34ef-40e5-8c7d-1aa5e4eb1f2f/
+WARNING 2026-12-18 17:36:24,962 log 30216 30192 Not Found: /api/deliveries/0a917da8-ee2c-4492-9753-0a47b4903b37/
+WARNING 2026-12-18 17:36:29,341 log 30216 30192 Forbidden: /api/deliveries/60233d0c-e5ed-44ac-a241-86fbf19ec72e/proof/
+WARNING 2026-12-18 17:36:33,411 log 30216 30192 Not Found: /api/deliveries/c68fa504-23d4-4db2-8a40-79170145d60d/status/
+WARNING 2026-12-18 17:36:37,669 log 30216 30192 Not Found: /api/deliveries/45b4ac41-832b-4394-a9fe-e85f76cd5d1c/status/
+WARNING 2026-12-18 17:36:37,675 log 30216 30192 Not Found: /api/deliveries/45b4ac41-832b-4394-a9fe-e85f76cd5d1c/status/
+WARNING 2026-12-18 17:36:41,944 log 30216 30192 Not Found: /api/deliveries/e0d22809-613f-4fd7-89ea-34d45bd73d2a/status/
+WARNING 2026-12-18 17:36:46,198 log 30216 30192 Method Not Allowed: /api/deliveries/3ffbb728-1cb9-4011-970c-81091060a77f/proof/
+WARNING 2026-12-18 17:37:51,583 log 14076 4652 Forbidden: /api/deliveries/d6a7d6cf-e1ce-4ba3-b074-8ac703bdb3f1/proof/
+WARNING 2026-12-18 17:37:55,356 log 14076 4652 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:37:55,362 log 14076 4652 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:37:59,298 log 14076 4652 Bad Request: /api/deliveries/
+WARNING 2026-12-18 17:38:15,904 log 14076 4652 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:38:20,162 log 14076 4652 Not Found: /api/deliveries/84707a43-b591-4e88-9446-fa2640840fc8/
+WARNING 2026-12-18 17:38:24,289 log 14076 4652 Not Found: /api/deliveries/e077f073-1853-4249-9319-996553d82adc/
+WARNING 2026-12-18 17:38:28,570 log 14076 4652 Forbidden: /api/deliveries/8ea2433b-1833-4765-ab04-9fb3f941e94a/proof/
+WARNING 2026-12-18 17:38:32,836 log 14076 4652 Not Found: /api/deliveries/cad43042-e169-4e37-8848-4299c9f5c9b1/status/
+WARNING 2026-12-18 17:38:36,923 log 14076 4652 Not Found: /api/deliveries/f9aa5dd5-ad79-43ab-965d-89b1ff7f4de0/status/
+WARNING 2026-12-18 17:38:36,931 log 14076 4652 Not Found: /api/deliveries/f9aa5dd5-ad79-43ab-965d-89b1ff7f4de0/status/
+WARNING 2026-12-18 17:38:41,239 log 14076 4652 Not Found: /api/deliveries/f41adf04-ac35-44a3-86e6-89f3a43fefc6/status/
+WARNING 2026-12-18 17:38:45,617 log 14076 4652 Forbidden: /api/deliveries/d0d67c93-d05f-4c0d-affb-504bc6754075/proof/
+WARNING 2026-12-18 17:42:45,514 log 15244 6260 Forbidden: /api/deliveries/2e2927c9-2550-4f94-8d29-676413753386/proof/
+WARNING 2026-12-18 17:42:49,422 log 15244 6260 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:42:49,428 log 15244 6260 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:43:10,015 log 15244 6260 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:43:16,019 log 15244 6260 Not Found: /api/deliveries/b669db6f-17a7-4d36-bb72-9b0e8d318a1d/
+WARNING 2026-12-18 17:43:20,496 log 15244 6260 Not Found: /api/deliveries/d9b56ba6-b65b-4e11-80a2-b18fc32df629/
+WARNING 2026-12-18 17:43:24,776 log 15244 6260 Forbidden: /api/deliveries/7d873230-4ec0-410b-829c-11871d8d2966/proof/
+WARNING 2026-12-18 17:43:29,177 log 15244 6260 Not Found: /api/deliveries/294fb01f-ca3d-420b-89b3-15df78d8489c/status/
+WARNING 2026-12-18 17:43:33,638 log 15244 6260 Not Found: /api/deliveries/22569862-4f3d-4449-a7b8-52a3fe164c5d/status/
+WARNING 2026-12-18 17:43:33,643 log 15244 6260 Not Found: /api/deliveries/22569862-4f3d-4449-a7b8-52a3fe164c5d/status/
+WARNING 2026-12-18 17:43:37,925 log 15244 6260 Not Found: /api/deliveries/540e0b9c-5130-474f-ba95-e361a8221689/status/
+WARNING 2026-12-18 17:43:42,274 log 15244 6260 Forbidden: /api/deliveries/23d4f7e5-3ba7-40eb-b6b7-4c632111615c/proof/
+WARNING 2026-12-18 17:47:56,998 log 13044 1344 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:48:16,864 log 13044 1344 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:48:25,372 log 13044 1344 Not Found: /api/deliveries/73720fde-c3a8-4f3c-928e-72fcc7c2c07f/
+WARNING 2026-12-18 17:48:37,873 log 13044 1344 Bad Request: /api/deliveries/115c8c1f-05d7-4177-9221-5d0515ecbbf8/status/
+WARNING 2026-12-18 17:48:42,144 log 13044 1344 Not Found: /api/deliveries/5d161207-5392-491d-be2c-c23604c80473/status/
+WARNING 2026-12-18 17:50:10,323 log 18028 17676 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:50:30,409 log 18028 17676 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:50:38,744 log 18028 17676 Not Found: /api/deliveries/c0fa84f1-6110-4f2e-8582-2d4ce64a162a/
+WARNING 2026-12-18 17:50:51,136 log 18028 17676 Bad Request: /api/deliveries/a128e5bf-8a82-41cc-9dae-fd8aebb84fa5/status/
+WARNING 2026-12-18 17:50:55,505 log 18028 17676 Not Found: /api/deliveries/e6684e5b-7ea8-4b7b-8eff-ac54a2d37ed1/status/
+WARNING 2026-12-18 17:51:27,243 log 4232 12256 Forbidden: /api/deliveries/
+WARNING 2026-12-18 17:51:47,458 log 4232 12256 Unauthorized: /api/deliveries/
+WARNING 2026-12-18 17:51:55,701 log 4232 12256 Not Found: /api/deliveries/f01c3c11-b019-43fd-96c6-b519660a8285/
+WARNING 2026-12-18 17:52:08,107 log 4232 12256 Bad Request: /api/deliveries/bd15ef70-7232-4725-8610-d6f142738d25/status/
+WARNING 2026-12-18 17:52:12,385 log 4232 12256 Not Found: /api/deliveries/9d34e601-945c-4cf3-8244-daadbbbbbbb5/status/
