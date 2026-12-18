@@ -3,6 +3,7 @@ Tests for Shipment models and serializers.
 """
 import pytest
 from django.test import TestCase
+from rest_framework.test import APITestCase
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -856,3 +857,332 @@ class ShipmentDetailSerializerTests(TestCase):
         self.assertEqual(float(data['weight_kg']), 10.5)
         self.assertEqual(data['origin'], 'Lusaka')
         self.assertEqual(data['destination'], 'Kitwe')
+
+
+class ShipmentAPITests(TestCase):
+    """Tests for Shipment API endpoints."""
+    
+    def setUp(self):
+        """Set up test fixtures."""
+        from rest_framework.test import APIClient
+        from django.contrib.auth.models import User as DjangoUser, Permission, Group
+        
+        self.client = APIClient()
+        self.base_url = '/api/shipments/'
+        
+        # Create test users
+        self.admin_user = DjangoUser.objects.create_superuser(
+            username='admin',
+            email='admin@example.com',
+            password='adminpass123'
+        )
+        
+        self.ops_manager_user = DjangoUser.objects.create_user(
+            username='ops_manager',
+            email='ops@example.com',
+            password='opspass123'
+        )
+        # Create UserProfile for ops_manager with operations_manager role
+        # Assuming there's a UserProfile model in core app
+        try:
+            from apps.core.models import UserProfile
+            UserProfile.objects.get_or_create(
+                user=self.ops_manager_user,
+                defaults={'role': 'operations_manager'}
+            )
+        except:
+            # If UserProfile doesn't exist, we'll skip this setup
+            pass
+        
+        self.delivery_operator_user = DjangoUser.objects.create_user(
+            username='delivery_op',
+            email='delivery@example.com',
+            password='deliverypass123'
+        )
+        # Create UserProfile for delivery operator
+        try:
+            from apps.core.models import UserProfile
+            UserProfile.objects.get_or_create(
+                user=self.delivery_operator_user,
+                defaults={'role': 'delivery_operator'}
+            )
+        except:
+            pass
+        
+        self.regular_user = DjangoUser.objects.create_user(
+            username='user',
+            email='user@example.com',
+            password='userpass123'
+        )
+        
+        # Create customer
+        self.customer = Customer.objects.create(
+            name='Test Customer',
+            email='customer@example.com',
+            phone_number='+260978123456',
+        )
+        
+        # Create shipment
+        self.shipment = Shipment.objects.create(
+            customer=self.customer,
+            sender_name='John Doe',
+            sender_phone='+260978111111',
+            recipient_name='Jane Doe',
+            recipient_phone='+260978222222',
+            origin='Lusaka',
+            destination='Kitwe',
+            description='Electronics',
+            quantity=5,
+            weight_kg=10.5,
+            created_by=self.admin_user,
+        )
+    
+    def test_list_shipments_requires_authentication(self):
+        """Test that list endpoint requires authentication."""
+        response = self.client.get(self.base_url)
+        self.assertEqual(response.status_code, 401)
+    
+    def test_list_shipments_authenticated_user(self):
+        """Test listing shipments with authenticated user."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(self.base_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('results', response.data)
+    
+    def test_list_shipments_pagination(self):
+        """Test that list endpoint returns paginated results."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(self.base_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('count', response.data)
+        self.assertIn('results', response.data)
+    
+    def test_list_shipments_with_filter_status(self):
+        """Test filtering shipments by status."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(f'{self.base_url}?status=PENDING')
+        self.assertEqual(response.status_code, 200)
+        # Verify that at least our shipment is in the results
+        self.assertGreater(len(response.data['results']), 0)
+    
+    def test_list_shipments_with_search(self):
+        """Test searching shipments by tracking reference."""
+        self.client.force_authenticate(user=self.regular_user)
+        tracking_ref = self.shipment.tracking_reference
+        response = self.client.get(f'{self.base_url}?search={tracking_ref}')
+        self.assertEqual(response.status_code, 200)
+        # Should find the shipment
+        self.assertGreater(len(response.data['results']), 0)
+    
+    def test_list_shipments_with_ordering(self):
+        """Test ordering shipments."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(f'{self.base_url}?ordering=-created_at')
+        self.assertEqual(response.status_code, 200)
+    
+    def test_retrieve_shipment(self):
+        """Test retrieving a single shipment."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(f'{self.base_url}{self.shipment.id}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['id'], str(self.shipment.id))
+        self.assertEqual(response.data['tracking_reference'], self.shipment.tracking_reference)
+    
+    def test_retrieve_shipment_includes_events(self):
+        """Test that retrieving shipment includes events."""
+        self.client.force_authenticate(user=self.regular_user)
+        response = self.client.get(f'{self.base_url}{self.shipment.id}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('events', response.data)
+        self.assertGreater(len(response.data['events']), 0)
+    
+    def test_create_shipment_requires_operations_manager(self):
+        """Test that create requires operations manager permission."""
+        self.client.force_authenticate(user=self.regular_user)
+        
+        shipment_data = {
+            'customer': str(self.customer.id),
+            'sender_name': 'Test Sender',
+            'sender_phone': '+260978333333',
+            'recipient_name': 'Test Recipient',
+            'recipient_phone': '+260978444444',
+            'origin': 'Lusaka',
+            'destination': 'Ndola',
+            'description': 'Test shipment',
+            'quantity': 1,
+            'weight_kg': '5.0',
+        }
+        
+        response = self.client.post(self.base_url, shipment_data, format='json')
+        self.assertEqual(response.status_code, 403)
+    
+    def test_create_shipment_success(self):
+        """Test successful shipment creation."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        shipment_data = {
+            'customer': str(self.customer.id),
+            'sender_name': 'Test Sender',
+            'sender_phone': '+260978333333',
+            'recipient_name': 'Test Recipient',
+            'recipient_phone': '+260978444444',
+            'origin': 'Lusaka',
+            'destination': 'Ndola',
+            'description': 'Test shipment',
+            'quantity': 1,
+            'weight_kg': '5.0',
+        }
+        
+        response = self.client.post(self.base_url, shipment_data, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertIn('tracking_reference', response.data)
+        self.assertEqual(response.data['status'], 'PENDING')
+    
+    def test_create_shipment_generates_tracking_reference(self):
+        """Test that creating shipment generates tracking reference."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        shipment_data = {
+            'customer': str(self.customer.id),
+            'sender_name': 'Test Sender',
+            'sender_phone': '+260978333333',
+            'recipient_name': 'Test Recipient',
+            'recipient_phone': '+260978444444',
+            'origin': 'Lusaka',
+            'destination': 'Ndola',
+            'description': 'Test shipment',
+            'quantity': 1,
+            'weight_kg': '5.0',
+        }
+        
+        response = self.client.post(self.base_url, shipment_data, format='json')
+        self.assertEqual(response.status_code, 201)
+        tracking_ref = response.data['tracking_reference']
+        self.assertTrue(tracking_ref.startswith('ZAM-'))
+    
+    def test_create_shipment_creates_initial_event(self):
+        """Test that creating shipment creates initial PENDING event."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        shipment_data = {
+            'customer': str(self.customer.id),
+            'sender_name': 'Test Sender',
+            'sender_phone': '+260978333333',
+            'recipient_name': 'Test Recipient',
+            'recipient_phone': '+260978444444',
+            'origin': 'Lusaka',
+            'destination': 'Ndola',
+            'description': 'Test shipment',
+            'quantity': 1,
+            'weight_kg': '5.0',
+        }
+        
+        response = self.client.post(self.base_url, shipment_data, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertIn('events', response.data)
+        self.assertGreater(len(response.data['events']), 0)
+        self.assertEqual(response.data['events'][0]['new_status'], 'PENDING')
+    
+    def test_update_shipment_description(self):
+        """Test updating shipment description."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        update_data = {
+            'description': 'Updated description',
+        }
+        
+        response = self.client.patch(f'{self.base_url}{self.shipment.id}/', update_data, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['description'], 'Updated description')
+    
+    def test_delete_shipment_cancels_it(self):
+        """Test that delete sets status to CANCELLED."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        response = self.client.delete(f'{self.base_url}{self.shipment.id}/')
+        self.assertEqual(response.status_code, 204)
+        
+        # Verify shipment is cancelled
+        self.shipment.refresh_from_db()
+        self.assertEqual(self.shipment.status, 'CANCELLED')
+    
+    def test_delete_shipment_creates_cancelled_event(self):
+        """Test that deleting shipment creates CANCELLED event."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        old_event_count = self.shipment.events.count()
+        
+        response = self.client.delete(f'{self.base_url}{self.shipment.id}/')
+        self.assertEqual(response.status_code, 204)
+        
+        # Verify event was created
+        new_event_count = self.shipment.events.count()
+        self.assertGreater(new_event_count, old_event_count)
+    
+    def test_delete_delivered_shipment_fails(self):
+        """Test that deleting a delivered shipment fails."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        # Set shipment to delivered
+        self.shipment.status = 'DELIVERED'
+        self.shipment.save()
+        
+        response = self.client.delete(f'{self.base_url}{self.shipment.id}/')
+        self.assertEqual(response.status_code, 400)
+    
+    def test_update_status_endpoint_valid_transition(self):
+        """Test valid status update."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        status_data = {
+            'status': 'CONFIRMED',
+            'notes': 'Shipment confirmed',
+        }
+        
+        response = self.client.post(f'{self.base_url}{self.shipment.id}/status/', status_data, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['status'], 'CONFIRMED')
+        self.assertIn('message', response.data)
+    
+    def test_update_status_creates_event(self):
+        """Test that status update creates ShipmentEvent."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        old_event_count = self.shipment.events.count()
+        
+        status_data = {
+            'status': 'CONFIRMED',
+            'notes': 'Shipment confirmed',
+        }
+        
+        response = self.client.post(f'{self.base_url}{self.shipment.id}/status/', status_data, format='json')
+        self.assertEqual(response.status_code, 200)
+        
+        # Verify event was created
+        new_event_count = self.shipment.events.count()
+        self.assertGreater(new_event_count, old_event_count)
+    
+    def test_update_status_invalid_transition(self):
+        """Test that invalid status transition is rejected."""
+        self.client.force_authenticate(user=self.admin_user)
+        
+        # Set shipment to IN_TRANSIT
+        self.shipment.status = 'IN_TRANSIT'
+        self.shipment.save()
+        
+        # Try to transition to PENDING (invalid)
+        status_data = {
+            'status': 'PENDING',
+        }
+        
+        response = self.client.post(f'{self.base_url}{self.shipment.id}/status/', status_data, format='json')
+        self.assertEqual(response.status_code, 400)
+    
+    def test_events_endpoint(self):
+        """Test retrieving shipment events."""
+        self.client.force_authenticate(user=self.regular_user)
+        
+        response = self.client.get(f'{self.base_url}{self.shipment.id}/events/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(response.data, list)
+        self.assertGreater(len(response.data), 0)

@@ -1339,3 +1339,7 @@ WARNING 2026-12-18 15:56:13,928 log 12064 2856 Bad Request: /api/auth/register
 WARNING 2026-12-18 15:56:14,912 log 12064 2856 Bad Request: /api/auth/register
 WARNING 2026-12-18 15:56:14,924 log 12064 2856 Bad Request: /api/auth/register
 WARNING 2026-12-18 15:56:14,936 log 12064 2856 Bad Request: /api/auth/register
+WARNING 2026-12-18 16:25:46,759 log 30624 23612 Forbidden: /api/shipments/
+WARNING 2026-12-18 16:25:54,765 log 30624 23612 Bad Request: /api/shipments/35c4cdb9-54bc-4c05-a405-60774dff4950/
+WARNING 2026-12-18 16:26:18,723 log 30624 23612 Unauthorized: /api/shipments/
+WARNING 2026-12-18 16:26:54,883 log 30624 23612 Bad Request: /api/shipments/feb476f8-5a63-4643-8e3a-30f036f4a666/status/
