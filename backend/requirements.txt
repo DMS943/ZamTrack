@@ -1,0 +1,45 @@
+# Django and DRF
+Django==4.2.8
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+python-decouple==3.8
+
+# Database
+psycopg2-binary==2.9.9
+django-extensions==3.2.3
+
+# Authentication
+djangorestframework-simplejwt==5.3.2
+cryptography==41.0.7
+
+# Validation and serialization
+django-filter==23.4
+djangorestframework-filters==1.0.0.post1
+
+# Testing
+pytest==7.4.3
+pytest-django==4.7.0
+pytest-cov==4.1.0
+factory-boy==3.3.0
+
+# Development
+black==23.12.0
+flake8==6.1.0
+isort==5.13.2
+django-debug-toolbar==4.2.0
+
+# UUID handling
+uuid==1.30
+
+# CSV export
+pandas==2.1.3
+
+# Logging and monitoring
+python-json-logger==2.0.7
+
+# Production server
+gunicorn==21.2.0
+whitenoise==6.6.0
+
+# API Documentation
+drf-spectacular==0.26.5

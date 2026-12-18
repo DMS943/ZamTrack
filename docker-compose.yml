@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: zamtrack_postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-zamtrack_db}
+      POSTGRES_USER: ${DB_USER:-zamtrack_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-zamtrack_secure_password}
+      TZ: Africa/Lusaka
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-zamtrack_user} -d ${DB_NAME:-zamtrack_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - zamtrack_network
+
+  # Django Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zamtrack_backend
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 4"
+    environment:
+      DEBUG: ${DEBUG:-False}
+      SECRET_KEY: ${SECRET_KEY:-django-insecure-change-this-in-production}
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: ${DB_NAME:-zamtrack_db}
+      DB_USER: ${DB_USER:-zamtrack_user}
+      DB_PASSWORD: ${DB_PASSWORD:-zamtrack_secure_password}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      TIME_ZONE: Africa/Lusaka
+      ALLOWED_HOSTS: localhost,127.0.0.1,backend,*.localhost
+      CORS_ALLOWED_ORIGINS: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/schema/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - zamtrack_network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: zamtrack_frontend
+    environment:
+      VITE_API_URL: http://localhost:8000/api
+      VITE_TIMEZONE: Africa/Lusaka
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    networks:
+      - zamtrack_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  zamtrack_network:
+    driver: bridge
