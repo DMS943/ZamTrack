@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardBody, CardHeader } from '../../components/Card';
 import { Button } from '../../components/Button';
@@ -19,13 +18,15 @@ interface LoginFormData {
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const redirected = useAuthStore((state) => state.redirected);
 
   // Redirect if already logged in
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && !redirected) {
+      useAuthStore.setState({ redirected: true });
       navigate('/dashboard');
     }
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, redirected, navigate]);
 
   const form = useForm<LoginFormData>({
     initialValues: {

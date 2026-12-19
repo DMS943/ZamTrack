@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Shipment {
   id: string;
@@ -26,20 +27,31 @@ interface ShipmentsState {
   selectShipment: (shipment: Shipment | null) => void;
 }
 
-export const useShipmentsStore = create<ShipmentsState>((set) => ({
-  shipments: [],
-  filters: { page: 1, limit: 20 },
-  selectedShipment: null,
-  
-  setShipments: (shipments: Shipment[]) => {
-    set({ shipments });
-  },
-  
-  setFilters: (filters: ShipmentFilters) => {
-    set({ filters });
-  },
-  
-  selectShipment: (shipment: Shipment | null) => {
-    set({ selectedShipment: shipment });
-  },
-}));
+export const useShipmentsStore = create<ShipmentsState>()(
+  persist(
+    (set) => ({
+      shipments: [],
+      filters: { page: 1, limit: 20 },
+      selectedShipment: null,
+      
+      setShipments: (shipments: Shipment[]) => {
+        set({ shipments });
+      },
+      
+      setFilters: (filters: ShipmentFilters) => {
+        set({ filters });
+      },
+      
+      selectShipment: (shipment: Shipment | null) => {
+        set({ selectedShipment: shipment });
+      },
+    }),
+    {
+      name: 'shipments-store',
+      partialize: (state) => ({
+        filters: state.filters,
+        // Don't persist the full shipments list, only filters for session continuity
+      }),
+    }
+  )
+);

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 export interface Delivery {
   id: string;
@@ -23,15 +24,26 @@ interface DeliveriesState {
   setAssignments: (assignments: Assignment[]) => void;
 }
 
-export const useDeliveriesStore = create<DeliveriesState>((set) => ({
-  deliveries: [],
-  assignments: [],
-  
-  setDeliveries: (deliveries: Delivery[]) => {
-    set({ deliveries });
-  },
-  
-  setAssignments: (assignments: Assignment[]) => {
-    set({ assignments });
-  },
-}));
+export const useDeliveriesStore = create<DeliveriesState>()(
+  persist(
+    (set) => ({
+      deliveries: [],
+      assignments: [],
+      
+      setDeliveries: (deliveries: Delivery[]) => {
+        set({ deliveries });
+      },
+      
+      setAssignments: (assignments: Assignment[]) => {
+        set({ assignments });
+      },
+    }),
+    {
+      name: 'deliveries-store',
+      partialize: (state) => ({
+        // Persist assignments to maintain session state
+        assignments: state.assignments,
+      }),
+    }
+  )
+);

@@ -10,6 +10,7 @@ export interface User {
 interface AuthState {
   user: User | null;
   token: string | null;
+  redirected: boolean;
   logout: () => void;
   setUser: (user: User | null) => void;
   isAuthenticated: boolean;
@@ -19,6 +20,9 @@ const STORAGE_KEY = 'zamtrack_token';
 
 // Safely get token from localStorage
 function getStoredToken(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
@@ -30,14 +34,17 @@ function getStoredToken(): string | null {
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   token: getStoredToken(),
+  redirected: false,
   
   logout: () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      console.warn('Failed to remove token from localStorage');
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        console.warn('Failed to remove token from localStorage');
+      }
     }
-    set({ user: null, token: null });
+    set({ user: null, token: null, redirected: false });
   },
   
   setUser: (user: User | null) => {
@@ -52,19 +59,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 // Helper function to set token and user (called by API client after successful login)
 export const setAuthToken = (token: string | null, user?: User | null) => {
   if (token) {
-    try {
-      localStorage.setItem(STORAGE_KEY, token);
-    } catch {
-      console.error('Failed to save token to localStorage');
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(STORAGE_KEY, token);
+      } catch {
+        console.error('Failed to save token to localStorage');
+      }
     }
-    useAuthStore.setState({ token });
+    useAuthStore.setState({ token, redirected: false });
   } else {
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      console.warn('Failed to remove token from localStorage');
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        console.warn('Failed to remove token from localStorage');
+      }
     }
-    useAuthStore.setState({ token: null, user: null });
+    useAuthStore.setState({ token: null, user: null, redirected: false });
   }
   if (user !== undefined) {
     useAuthStore.setState({ user });

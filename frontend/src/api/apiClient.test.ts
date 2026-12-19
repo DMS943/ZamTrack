@@ -36,6 +36,23 @@ describe('apiClient', () => {
       const lastRequest = mock.history.get[0];
       expect(lastRequest.headers?.Authorization).toBeUndefined();
     });
+
+    it('should inject token before request is sent to network', async () => {
+      setAuthToken('test_token_123');
+      const tokenAtRequestTime: string | undefined = undefined;
+
+      mock.onGet('/test').reply((config) => {
+        // Verify token is present at the time the interceptor is called
+        expect(config.headers.Authorization).toBe('Bearer test_token_123');
+        return [200, { success: true }];
+      });
+
+      await apiClient.get('/test');
+
+      // Verify token is in mock history (request interceptor executed before mock handler)
+      const lastRequest = mock.history.get[0];
+      expect(lastRequest.headers?.Authorization).toBe('Bearer test_token_123');
+    });
   });
 
   describe('response interceptor', () => {
@@ -130,6 +147,65 @@ describe('apiClient', () => {
       expect(result).toEqual(responseData);
       expect(useAuthStore.getState().token).toBe('new_token_123');
       expect(useAuthStore.getState().user).toEqual(responseData.user);
+    });
+
+    it('should validate response has token field', async () => {
+      mock.onPost('/auth/login').reply(200, {
+        user: {
+          id: '1',
+          email: 'user@example.com',
+          name: 'Test User',
+          role: 'admin',
+        },
+        // Missing token field
+      });
+
+      let errorThrown = false;
+      let errorMessage = '';
+      try {
+        await authApi.login('user@example.com', 'password');
+      } catch (error) {
+        errorThrown = true;
+        errorMessage = (error as Error).message;
+      }
+
+      expect(errorThrown).toBe(true);
+      expect(errorMessage).toContain('token');
+      expect(useAuthStore.getState().token).toBeNull();
+    });
+
+    it('should validate response has user field', async () => {
+      mock.onPost('/auth/login').reply(200, {
+        token: 'new_token_123',
+        // Missing user field
+      });
+
+      let errorThrown = false;
+      let errorMessage = '';
+      try {
+        await authApi.login('user@example.com', 'password');
+      } catch (error) {
+        errorThrown = true;
+        errorMessage = (error as Error).message;
+      }
+
+      expect(errorThrown).toBe(true);
+      expect(errorMessage).toContain('user');
+      expect(useAuthStore.getState().token).toBeNull();
+    });
+
+    it('should reject non-object responses', async () => {
+      mock.onPost('/auth/login').reply(200, 'invalid response string');
+
+      let errorThrown = false;
+      try {
+        await authApi.login('user@example.com', 'password');
+      } catch (error) {
+        errorThrown = true;
+      }
+
+      expect(errorThrown).toBe(true);
+      expect(useAuthStore.getState().token).toBeNull();
     });
 
     it('should register user', async () => {

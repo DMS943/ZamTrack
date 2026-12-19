@@ -45,7 +45,22 @@ apiClient.interceptors.response.use(
 export const authApi = {
   login: async (email: string, password: string) => {
     const response = await apiClient.post('/auth/login', { email, password });
+    
+    // Validate response shape
+    if (!response.data || typeof response.data !== 'object') {
+      throw new Error('Invalid server response');
+    }
+    
     const { token, user } = response.data;
+    
+    if (!token || typeof token !== 'string') {
+      throw new Error('Server response missing or invalid token');
+    }
+    
+    if (!user || typeof user !== 'object') {
+      throw new Error('Server response missing or invalid user data');
+    }
+    
     setAuthToken(token, user);
     return response.data;
   },

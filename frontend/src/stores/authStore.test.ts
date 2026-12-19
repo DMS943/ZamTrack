@@ -43,6 +43,11 @@ describe('authStore', () => {
       const store = useAuthStore.getState();
       expect(store.isAuthenticated).toBe(false);
     });
+
+    it('should have redirected flag as false initially', () => {
+      const store = useAuthStore.getState();
+      expect(store.redirected).toBe(false);
+    });
   });
 
   describe('setAuthToken', () => {
@@ -78,6 +83,16 @@ describe('authStore', () => {
       expect(store.isAuthenticated).toBe(true);
     });
 
+    it('should reset redirected flag when token is set', () => {
+      useAuthStore.setState({ redirected: true });
+      expect(useAuthStore.getState().redirected).toBe(true);
+
+      setAuthToken('test_token_123');
+
+      const store = useAuthStore.getState();
+      expect(store.redirected).toBe(false);
+    });
+
     it('should clear token and user when token is null', () => {
       // First set a token
       setAuthToken('test_token_123', {
@@ -102,6 +117,16 @@ describe('authStore', () => {
 
       setAuthToken(null);
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    });
+
+    it('should reset redirected flag when token is cleared', () => {
+      setAuthToken('test_token_123');
+      useAuthStore.setState({ redirected: true });
+
+      setAuthToken(null);
+
+      const store = useAuthStore.getState();
+      expect(store.redirected).toBe(false);
     });
   });
 
@@ -140,6 +165,16 @@ describe('authStore', () => {
       store.logout();
 
       expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    });
+
+    it('should reset redirected flag on logout', () => {
+      setAuthToken('test_token_123');
+      useAuthStore.setState({ redirected: true });
+
+      const store = useAuthStore.getState();
+      store.logout();
+
+      expect(useAuthStore.getState().redirected).toBe(false);
     });
   });
 
@@ -215,5 +250,17 @@ describe('authStore', () => {
       localStorage.setItem = originalSetItem;
       spy.mockRestore();
     });
+
+    it('should not access localStorage when window is undefined (SSR)', () => {
+      const originalWindow = global.window;
+      // @ts-ignore
+      delete global.window;
+
+      // This should not throw even without window
+      const result = useAuthStore.getState();
+      expect(result).toBeDefined();
+
+      global.window = originalWindow;
+    });
   });
-});
+}););
