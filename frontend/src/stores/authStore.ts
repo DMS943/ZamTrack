@@ -10,7 +10,6 @@ export interface User {
 interface AuthState {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   setUser: (user: User | null) => void;
   isAuthenticated: boolean;
@@ -18,18 +17,26 @@ interface AuthState {
 
 const STORAGE_KEY = 'zamtrack_token';
 
+// Safely get token from localStorage
+function getStoredToken(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    console.warn('localStorage is not available');
+    return null;
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
-  token: localStorage.getItem(STORAGE_KEY),
-  
-  login: async (email: string, password: string) => {
-    // This will be called by the API client after successful authentication
-    // The token and user will be set via setToken and setUser
-    throw new Error('Use API client login function');
-  },
+  token: getStoredToken(),
   
   logout: () => {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      console.warn('Failed to remove token from localStorage');
+    }
     set({ user: null, token: null });
   },
   
@@ -42,13 +49,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 }));
 
-// Helper function to set token and user (called by API client)
+// Helper function to set token and user (called by API client after successful login)
 export const setAuthToken = (token: string | null, user?: User | null) => {
   if (token) {
-    localStorage.setItem(STORAGE_KEY, token);
+    try {
+      localStorage.setItem(STORAGE_KEY, token);
+    } catch {
+      console.error('Failed to save token to localStorage');
+    }
     useAuthStore.setState({ token });
   } else {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      console.warn('Failed to remove token from localStorage');
+    }
     useAuthStore.setState({ token: null, user: null });
   }
   if (user !== undefined) {

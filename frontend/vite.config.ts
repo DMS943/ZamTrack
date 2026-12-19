@@ -30,4 +30,9 @@ export default defineConfig({
     sourcemap: false,
     minify: 'terser',
   },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: [],
+  },
 })

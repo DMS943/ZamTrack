@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardBody, CardHeader } from '../../components/Card';
 import { Button } from '../../components/Button';
@@ -6,7 +7,9 @@ import { Input } from '../../components/Input';
 import { Alert } from '../../components/Alert';
 import { useForm, useInput, useFormSubmit } from '../../hooks';
 import { validateEmail, validatePassword } from '../../utils/validation';
-import { setToken, getToken } from '../../utils/tokenStorage';
+import { useAuthStore } from '../../stores/authStore';
+import { authApi } from '../../api/apiClient';
+import { errorToMessage } from '../../utils/apiErrors';
 
 interface LoginFormData {
   email: string;
@@ -15,13 +18,14 @@ interface LoginFormData {
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   // Redirect if already logged in
   useEffect(() => {
-    if (getToken()) {
+    if (isAuthenticated) {
       navigate('/dashboard');
     }
-  }, [navigate]);
+  }, [isAuthenticated, navigate]);
 
   const form = useForm<LoginFormData>({
     initialValues: {
@@ -46,32 +50,15 @@ export const Login: React.FC = () => {
       throw new Error('Please fix the errors below');
     }
 
-    // Call login API
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(values),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || 'Login failed');
-      }
-
-      const data = await response.json();
-      setToken(data.token);
-      navigate('/dashboard');
-    } catch (error) {
-      throw error;
-    }
+    // Call login via API client
+    await authApi.login(values.email, values.password);
+    navigate('/dashboard');
   };
 
   const { isLoading, error, handleSubmit, clearError } = useFormSubmit({
     form,
     onSubmit: handleLoginSubmit,
+    onError: (err) => errorToMessage(err),
   });
 
   return (

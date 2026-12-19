@@ -25,14 +25,17 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor: handle errors
+// Response interceptor: handle 401/403 errors
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
     if (error.response?.status === 401 || error.response?.status === 403) {
-      // Logout user and redirect to login
+      // Logout user immediately
       setAuthToken(null);
-      window.location.href = '/login';
+      // Redirect to login asynchronously to avoid blocking error handling
+      setTimeout(() => {
+        window.location.href = '/login';
+      }, 0);
     }
     return Promise.reject(error);
   }
