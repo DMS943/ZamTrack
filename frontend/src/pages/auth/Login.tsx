@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Card, CardBody, CardHeader } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { Input } from '../../components/Input';
@@ -15,8 +15,13 @@ interface LoginFormData {
   password: string;
 }
 
+interface LocationState {
+  from?: { pathname: string };
+}
+
 export const Login: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const redirected = useAuthStore((state) => state.redirected);
 
@@ -53,7 +58,11 @@ export const Login: React.FC = () => {
 
     // Call login via API client
     await authApi.login(values.email, values.password);
-    navigate('/dashboard');
+    
+    // Redirect to intended destination or dashboard
+    const state = location.state as LocationState | null;
+    const from = state?.from?.pathname;
+    navigate(from || '/dashboard');
   };
 
   const { isLoading, error, handleSubmit, clearError } = useFormSubmit({
