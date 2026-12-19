@@ -20,7 +20,10 @@
     "react-router-dom": "^6.20.1",
     "axios": "^1.6.5",
     "zustand": "^4.4.7",
-    "date-fns": "^2.30.0"
+    "date-fns": "^2.30.0",
+    "recharts": "^2.10.3",
+    "jspdf": "^2.5.1",
+    "html2canvas": "^1.4.1"
   },
   "devDependencies": {
     "@types/react": "^18.2.43",

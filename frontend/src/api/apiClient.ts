@@ -138,4 +138,30 @@ export const profileApi = {
   },
 };
 
+// Analytics endpoints
+export const analyticsApi = {
+  getShipmentsAnalytics: async (params?: Record<string, any>) => {
+    const response = await apiClient.get('/analytics/shipments/', { params });
+    return response.data;
+  },
+  
+  getDeliveriesAnalytics: async (params?: Record<string, any>) => {
+    const response = await apiClient.get('/analytics/deliveries/', { params });
+    return response.data;
+  },
+};
+
+// Reports endpoints
+export const reportsApi = {
+  getReport: async (reportType: string, params?: Record<string, any>) => {
+    const response = await apiClient.get(`/reports/${reportType}/`, { params });
+    return response.data;
+  },
+  
+  listReports: async () => {
+    const response = await apiClient.get('/reports/');
+    return response.data;
+  },
+};
+
 export default apiClient;

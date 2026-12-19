@@ -13,6 +13,8 @@ const CreateShipment = lazy(() => import('./pages/CreateShipment').then(m => ({ 
 const Deliveries = lazy(() => import('./pages/Deliveries').then(m => ({ default: m.Deliveries })))
 const DeliveryDetail = lazy(() => import('./pages/DeliveryDetail').then(m => ({ default: m.DeliveryDetail })))
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })))
+const Analytics = lazy(() => import('./pages/Analytics').then(m => ({ default: m.Analytics })))
+const Reports = lazy(() => import('./pages/Reports').then(m => ({ default: m.Reports })))
 
 // Auth pages (no lazy loading - they should load quickly)
 import { Login } from './pages/auth/Login'
@@ -129,6 +131,26 @@ function App() {
               <ProtectedRoute>
                 <MainLayout>
                   <Account />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <Analytics />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/reports"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <Reports />
                 </MainLayout>
               </ProtectedRoute>
             }

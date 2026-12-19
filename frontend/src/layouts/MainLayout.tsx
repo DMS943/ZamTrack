@@ -23,6 +23,8 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/shipments', label: 'Shipments' },
     { path: '/deliveries', label: 'Deliveries' },
+    { path: '/analytics', label: 'Analytics' },
+    { path: '/reports', label: 'Reports' },
     { path: '/account', label: 'Account' },
   ];
 

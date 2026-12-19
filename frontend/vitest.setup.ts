@@ -1,5 +1,6 @@
 import { vi } from 'vitest';
 import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // Mock localStorage
 const localStorageMock = {
@@ -12,3 +13,4 @@ const localStorageMock = {
 Object.defineProperty(window, 'localStorage', {
   value: localStorageMock,
 });
+
