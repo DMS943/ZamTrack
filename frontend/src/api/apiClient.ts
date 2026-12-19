@@ -82,6 +82,16 @@ export const shipmentsApi = {
     const response = await apiClient.get(`/shipments/${id}`);
     return response.data;
   },
+  
+  create: async (data: Record<string, any>) => {
+    const response = await apiClient.post('/shipments', data);
+    return response.data;
+  },
+  
+  events: async (id: string) => {
+    const response = await apiClient.get(`/shipments/${id}/events`);
+    return response.data;
+  },
 };
 
 // Deliveries endpoints
@@ -91,8 +101,39 @@ export const deliveriesApi = {
     return response.data;
   },
   
+  detail: async (id: string) => {
+    const response = await apiClient.get(`/deliveries/${id}`);
+    return response.data;
+  },
+  
+  update: async (id: string, data: Record<string, any>) => {
+    const response = await apiClient.patch(`/deliveries/${id}`, data);
+    return response.data;
+  },
+  
   assign: async (deliveryId: string, driverId: string) => {
     const response = await apiClient.post(`/deliveries/${deliveryId}/assign`, { driverId });
+    return response.data;
+  },
+};
+
+// Profile endpoints
+export const profileApi = {
+  getProfile: async () => {
+    const response = await apiClient.get('/auth/profile');
+    return response.data;
+  },
+  
+  updateProfile: async (data: Record<string, any>) => {
+    const response = await apiClient.patch('/auth/profile', data);
+    return response.data;
+  },
+  
+  changePassword: async (currentPassword: string, newPassword: string) => {
+    const response = await apiClient.post('/auth/change-password', {
+      currentPassword,
+      newPassword,
+    });
     return response.data;
   },
 };

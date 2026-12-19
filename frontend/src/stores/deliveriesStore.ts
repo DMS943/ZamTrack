@@ -22,6 +22,11 @@ interface DeliveriesState {
   assignments: Assignment[];
   setDeliveries: (deliveries: Delivery[]) => void;
   setAssignments: (assignments: Assignment[]) => void;
+  addDelivery: (delivery: Delivery) => void;
+  updateDelivery: (delivery: Delivery) => void;
+  removeDelivery: (id: string) => void;
+  addAssignment: (assignment: Assignment) => void;
+  updateAssignment: (assignment: Assignment) => void;
 }
 
 export const useDeliveriesStore = create<DeliveriesState>()(
@@ -36,6 +41,36 @@ export const useDeliveriesStore = create<DeliveriesState>()(
       
       setAssignments: (assignments: Assignment[]) => {
         set({ assignments });
+      },
+      
+      addDelivery: (delivery: Delivery) => {
+        set((state) => ({
+          deliveries: [delivery, ...state.deliveries],
+        }));
+      },
+      
+      updateDelivery: (delivery: Delivery) => {
+        set((state) => ({
+          deliveries: state.deliveries.map((d) => (d.id === delivery.id ? delivery : d)),
+        }));
+      },
+      
+      removeDelivery: (id: string) => {
+        set((state) => ({
+          deliveries: state.deliveries.filter((d) => d.id !== id),
+        }));
+      },
+      
+      addAssignment: (assignment: Assignment) => {
+        set((state) => ({
+          assignments: [assignment, ...state.assignments],
+        }));
+      },
+      
+      updateAssignment: (assignment: Assignment) => {
+        set((state) => ({
+          assignments: state.assignments.map((a) => (a.id === assignment.id ? assignment : a)),
+        }));
       },
     }),
     {

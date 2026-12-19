@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { deliveriesApi } from '@api/apiClient';
+import { Alert } from '@components/Alert';
 
 interface DeliveryItem {
   id: string;
@@ -10,32 +13,47 @@ interface DeliveryItem {
 }
 
 export const Deliveries: React.FC = () => {
-  const [deliveries] = useState<DeliveryItem[]>([
-    {
-      id: '1',
-      trackingNumber: 'DLV-001234',
-      recipient: 'John Doe',
-      address: '123 Main St, New York, NY',
-      status: 'completed',
-      scheduledDate: '2024-01-15',
-    },
-    {
-      id: '2',
-      trackingNumber: 'DLV-001233',
-      recipient: 'Jane Smith',
-      address: '456 Oak Ave, Los Angeles, CA',
-      status: 'in_progress',
-      scheduledDate: '2024-01-16',
-    },
-    {
-      id: '3',
-      trackingNumber: 'DLV-001232',
-      recipient: 'Bob Johnson',
-      address: '789 Pine Rd, Chicago, IL',
-      status: 'pending',
-      scheduledDate: '2024-01-17',
-    },
-  ]);
+  const [deliveries, setDeliveries] = useState<DeliveryItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+
+  useEffect(() => {
+    loadDeliveries();
+  }, [currentPage, statusFilter]);
+
+  const loadDeliveries = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const params: Record<string, any> = {
+        page: currentPage,
+        limit: 10,
+      };
+      
+      if (statusFilter) {
+        params.status = statusFilter;
+      }
+      
+      const response = await deliveriesApi.list(params);
+      
+      // Handle both paginated response and direct array
+      const data = Array.isArray(response) ? response : response.results || response;
+      setDeliveries(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.detail || err.message || 'Failed to load deliveries';
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleStatusFilter = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setStatusFilter(e.target.value);
+    setCurrentPage(1);
+  };
 
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
@@ -56,6 +74,14 @@ export const Deliveries: React.FC = () => {
     return status.replace('_', ' ').toUpperCase();
   };
 
+  const formatDate = (dateString: string) => {
+    try {
+      return new Date(dateString).toLocaleDateString();
+    } catch {
+      return dateString;
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -63,6 +89,15 @@ export const Deliveries: React.FC = () => {
         <h1 className="text-3xl font-bold text-gray-900">Deliveries</h1>
         <p className="text-gray-600 mt-1">Track all deliveries and their status</p>
       </div>
+
+      {/* Error Alert */}
+      {error && (
+        <Alert
+          type="error"
+          title="Error"
+          message={error}
+        />
+      )}
 
       {/* Filters */}
       <div className="bg-white rounded-lg shadow p-4">
@@ -72,7 +107,11 @@ export const Deliveries: React.FC = () => {
             placeholder="Search by recipient or tracking..."
             className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          <select className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <select
+            value={statusFilter}
+            onChange={handleStatusFilter}
+            className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
             <option value="">All Status</option>
             <option value="pending">Pending</option>
             <option value="in_progress">In Progress</option>
@@ -83,62 +122,118 @@ export const Deliveries: React.FC = () => {
             type="date"
             className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
-          <button className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition-colors">
+          <button
+            onClick={loadDeliveries}
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition-colors"
+          >
             Filter
           </button>
         </div>
       </div>
 
+      {/* Loading State */}
+      {loading && (
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex items-center justify-center gap-2">
+            <div className="w-4 h-4 border-2 border-blue-200 border-t-blue-600 rounded-full animate-spin"></div>
+            <p className="text-gray-600">Loading deliveries...</p>
+          </div>
+        </div>
+      )}
+
+      {/* Empty State */}
+      {!loading && deliveries.length === 0 && (
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="text-center">
+            <p className="text-gray-600">No deliveries found</p>
+          </div>
+        </div>
+      )}
+
       {/* Deliveries Table */}
-      <div className="bg-white rounded-lg shadow overflow-hidden">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-gray-200 bg-gray-50">
-              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                Tracking Number
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                Recipient
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                Address
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                Status
-              </th>
-              <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
-                Scheduled
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {deliveries.map((delivery) => (
-              <tr
-                key={delivery.id}
-                className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
-              >
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                  {delivery.trackingNumber}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-900">{delivery.recipient}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{delivery.address}</td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(
-                      delivery.status
-                    )}`}
-                  >
-                    {formatStatus(delivery.status)}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-600">
-                  {delivery.scheduledDate}
-                </td>
+      {!loading && deliveries.length > 0 && (
+        <div className="bg-white rounded-lg shadow overflow-hidden">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-gray-200 bg-gray-50">
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Tracking Number
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Recipient
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Address
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Status
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Scheduled
+                </th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-900">
+                  Action
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {deliveries.map((delivery) => (
+                <tr
+                  key={delivery.id}
+                  className="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+                >
+                  <td className="px-6 py-4 text-sm font-medium text-gray-900">
+                    {delivery.trackingNumber}
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-900">{delivery.recipient}</td>
+                  <td className="px-6 py-4 text-sm text-gray-600">{delivery.address}</td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(
+                        delivery.status
+                      )}`}
+                    >
+                      {formatStatus(delivery.status)}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-gray-600">
+                    {formatDate(delivery.scheduledDate)}
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    <Link
+                      to={`/deliveries/${delivery.id}`}
+                      className="text-blue-600 hover:text-blue-700 font-medium"
+                    >
+                      View
+                    </Link>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Pagination */}
+      {!loading && deliveries.length > 0 && (
+        <div className="bg-white rounded-lg shadow p-4 flex items-center justify-between">
+          <button
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            disabled={currentPage === 1}
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Previous
+          </button>
+          <span className="text-gray-600">Page {currentPage}</span>
+          <button
+            onClick={() => setCurrentPage((p) => p + 1)}
+            disabled={deliveries.length < 10}
+            className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 };

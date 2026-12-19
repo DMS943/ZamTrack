@@ -9,7 +9,9 @@ import { useAuthStore } from './stores/authStore'
 const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })))
 const Shipments = lazy(() => import('./pages/Shipments').then(m => ({ default: m.Shipments })))
 const ShipmentDetail = lazy(() => import('./pages/ShipmentDetail').then(m => ({ default: m.ShipmentDetail })))
+const CreateShipment = lazy(() => import('./pages/CreateShipment').then(m => ({ default: m.CreateShipment })))
 const Deliveries = lazy(() => import('./pages/Deliveries').then(m => ({ default: m.Deliveries })))
+const DeliveryDetail = lazy(() => import('./pages/DeliveryDetail').then(m => ({ default: m.DeliveryDetail })))
 const Account = lazy(() => import('./pages/Account').then(m => ({ default: m.Account })))
 
 // Auth pages (no lazy loading - they should load quickly)
@@ -82,6 +84,16 @@ function App() {
             }
           />
           <Route
+            path="/shipments/new"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <CreateShipment />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/shipments/:id"
             element={
               <ProtectedRoute>
@@ -97,6 +109,16 @@ function App() {
               <ProtectedRoute>
                 <MainLayout>
                   <Deliveries />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/deliveries/:id"
+            element={
+              <ProtectedRoute>
+                <MainLayout>
+                  <DeliveryDetail />
                 </MainLayout>
               </ProtectedRoute>
             }

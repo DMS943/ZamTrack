@@ -29,3 +29,15 @@ export type { TabsProps, TabItem } from './Tabs';
 // Alert
 export { Alert } from './Alert';
 export type { AlertProps } from './Alert';
+
+// LoadingSpinner
+export { LoadingSpinner } from './LoadingSpinner';
+export type { LoadingSpinnerProps } from './LoadingSpinner';
+
+// EmptyState
+export { EmptyState } from './EmptyState';
+export type { EmptyStateProps } from './EmptyState';
+
+// ProtectedRoute
+export { ProtectedRoute } from './ProtectedRoute';
+

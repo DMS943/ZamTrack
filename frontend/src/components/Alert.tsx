@@ -2,20 +2,24 @@ import React, { useState, HTMLAttributes } from 'react';
 
 export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
   variant?: 'info' | 'success' | 'warning' | 'error';
+  type?: 'info' | 'success' | 'warning' | 'error'; // Alias for variant
   dismissible?: boolean;
   onDismiss?: () => void;
   title?: string;
-  children: React.ReactNode;
+  message?: string; // Alias for children when using text content
+  children?: React.ReactNode;
   className?: string;
 }
 
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   (
     {
-      variant = 'info',
+      variant: variantProp,
+      type: typeProp,
       dismissible = false,
       onDismiss,
       title,
+      message,
       children,
       className = '',
       role = 'alert',
@@ -26,6 +30,10 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     const [isDismissed, setIsDismissed] = useState(false);
 
     if (isDismissed) return null;
+
+    // Use type as alias for variant
+    const variant = typeProp || variantProp || 'info';
+    const content = message || children;
 
     const variantClasses = {
       info: 'bg-blue-50 border-blue-200 text-blue-800',
@@ -79,7 +87,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         <div className={`flex-shrink-0 ${iconClasses[variant]}`}>{icons[variant]}</div>
         <div className="flex-1">
           {title && <h3 className="font-semibold mb-1">{title}</h3>}
-          <div className="text-sm">{children}</div>
+          <div className="text-sm">{content}</div>
         </div>
         {dismissible && (
           <button

@@ -25,6 +25,9 @@ interface ShipmentsState {
   setShipments: (shipments: Shipment[]) => void;
   setFilters: (filters: ShipmentFilters) => void;
   selectShipment: (shipment: Shipment | null) => void;
+  addShipment: (shipment: Shipment) => void;
+  updateShipment: (shipment: Shipment) => void;
+  removeShipment: (id: string) => void;
 }
 
 export const useShipmentsStore = create<ShipmentsState>()(
@@ -44,6 +47,27 @@ export const useShipmentsStore = create<ShipmentsState>()(
       
       selectShipment: (shipment: Shipment | null) => {
         set({ selectedShipment: shipment });
+      },
+      
+      addShipment: (shipment: Shipment) => {
+        set((state) => ({
+          shipments: [shipment, ...state.shipments],
+        }));
+      },
+      
+      updateShipment: (shipment: Shipment) => {
+        set((state) => ({
+          shipments: state.shipments.map((s) => (s.id === shipment.id ? shipment : s)),
+          selectedShipment:
+            state.selectedShipment?.id === shipment.id ? shipment : state.selectedShipment,
+        }));
+      },
+      
+      removeShipment: (id: string) => {
+        set((state) => ({
+          shipments: state.shipments.filter((s) => s.id !== id),
+          selectedShipment: state.selectedShipment?.id === id ? null : state.selectedShipment,
+        }));
       },
     }),
     {
