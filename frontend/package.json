@@ -40,6 +40,8 @@
     "@testing-library/react": "^14.1.2",
     "@testing-library/jest-dom": "^6.1.5",
     "@vitest/ui": "^1.1.0",
-    "jsdom": "^23.0.1"
+    "jsdom": "^23.0.1",
+    "@storybook/react": "^7.6.10",
+    "@storybook/blocks": "^7.6.10"
   }
 }

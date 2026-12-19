@@ -106,7 +106,7 @@ export const Modal = React.forwardRef<HTMLDivElement, ModalProps>(
         className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 transition-opacity duration-200"
         onClick={handleBackdropClick}
         role="presentation"
-        aria-hidden={!isOpen}
+        aria-hidden="true"
       >
         <div
           ref={resolvedRef as React.RefObject<HTMLDivElement>}

@@ -1,4 +1,4 @@
-import React, { InputHTMLAttributes } from 'react';
+import React, { InputHTMLAttributes, useId } from 'react';
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -36,12 +36,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
+    const generatedId = useId();
     const baseClasses =
       'w-full px-3 py-2 border rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500';
     const errorClasses = error ? 'border-red-500 bg-red-50' : 'border-gray-300';
     const disabledClasses = disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white';
 
-    const inputId = id || `input-${Math.random().toString(36).substr(2, 9)}`;
+    const inputId = id || `input-${generatedId}`;
 
     return (
       <div className="w-full">
@@ -96,12 +97,13 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     },
     ref
   ) => {
+    const generatedId = useId();
     const baseClasses =
       'w-full px-3 py-2 border rounded-md transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 resize-vertical';
     const errorClasses = error ? 'border-red-500 bg-red-50' : 'border-gray-300';
     const disabledClasses = disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white';
 
-    const textareaId = id || `textarea-${Math.random().toString(36).substr(2, 9)}`;
+    const textareaId = id || `textarea-${generatedId}`;
 
     return (
       <div className="w-full">
